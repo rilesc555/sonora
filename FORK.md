@@ -12,8 +12,8 @@ development `main`. Do not reset the fork to upstream or force-sync it.
   excluding `.github/workflows`. It opens a `sync/release-TAG-COMMIT` PR and retries that
   release's existing PR unless its checks are active. It never uses upstream `main` as an
   update target.
-- Each import takes `CHANGELOG.md`, `CONTRIBUTING.md`, `COPYING`, `PRIVACY.md`, `README.md`,
-  and `THIRD-PARTY.md` exactly from the official release, including file deletions. Keep fork
+- Each import takes `CHANGELOG.md`, `.github/CONTRIBUTING.md`, `COPYING`, `docs/PRIVACY.md`, `README.md`,
+  and `docs/THIRD-PARTY.md` exactly from the official release, including file deletions. Keep fork
   notes here, not in those files. Other files still use a three-way merge. Source conflicts
   stop the import; the sync does not replace fork source, packaging, or workflows with upstream.
 - `packaging/fork-upstream.json` records the last imported official tag and commit. The sync

@@ -33,7 +33,7 @@ package() {
     install -Dm644 "$icon" "${pkgdir}/usr/share/icons/hicolor/${size}/apps/sonora.png"
   done
   install -Dm644 "$root/COPYING" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
-  install -Dm644 "$root/THIRD-PARTY.md" "${pkgdir}/usr/share/licenses/${pkgname}/THIRD-PARTY.md"
+  install -Dm644 "$root/docs/THIRD-PARTY.md" "${pkgdir}/usr/share/licenses/${pkgname}/THIRD-PARTY.md"
   install -Dm644 "$root/assets/fonts/LICENSE.txt" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.Inter"
   install -Dm644 "$root/assets/icons/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/icons/LICENSE"
   for licence in "$root"/assets/icons/*/LICENSE; do
