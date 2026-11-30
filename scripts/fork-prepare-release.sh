@@ -11,11 +11,11 @@ official=https://github.com/sonorahq/sonora.git
 # These documents belong to upstream. Keep fork notes in FORK.md instead.
 upstream_owned=(
   CHANGELOG.md
-  CONTRIBUTING.md
+  .github/CONTRIBUTING.md
   COPYING
-  PRIVACY.md
+  docs/PRIVACY.md
   README.md
-  THIRD-PARTY.md
+  docs/THIRD-PARTY.md
 )
 source_paths=(. ':(exclude).github/workflows/**')
 for path in "${upstream_owned[@]}"; do

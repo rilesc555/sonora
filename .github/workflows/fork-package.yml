@@ -153,7 +153,7 @@ jobs:
           New-Item -ItemType Directory dist
           $env:SONORA_EXE = (Resolve-Path 'target/x86_64-pc-windows-msvc/release/sonora.exe').Path
           $env:SONORA_DIST = (Resolve-Path 'dist').Path
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" 'scripts/windows/sonora.iss'
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" 'packaging/windows/sonora.iss'
       - uses: actions/upload-artifact@v4
         with:
           name: fork-windows-${{ github.run_id }}
