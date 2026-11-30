@@ -84,7 +84,8 @@ These notes were previously in the upstream changelog:
 - Install the podcast fork on x64 Windows with the installer from its GitHub Releases.
 
 Every edit to an upstream file is a place a release import can conflict. Put episode logic in
-the fork's own files, `crates/music/src/spotify/episode.rs` and `identity.rs`, and keep edits
+the fork's own files, `crates/spotify/src/episode.rs` and `identity.rs`, and the Jam guest queue in
+`crates/spotify/src/connect/jam_queue.rs`, and keep edits
 to upstream files to a call, a guard or one line. Don't rename, reindent or restyle upstream
 code around them.
 
