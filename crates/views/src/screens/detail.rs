@@ -153,8 +153,6 @@ impl DetailView {
 
         let id = cx.entity_id();
         let scrollbar = cx.new(|_| Scrollbar::new(ScrollHandle::new()).watching(id));
-        let scroll = scrollbar.read(cx).scroll().clone();
-
         let table = cx.new(|cx| {
             let playlist_scrollbar = cx.new(|_| Scrollbar::inset().watching(id));
             crate::shared::tracks::follow_downloads(cx);
@@ -195,7 +193,7 @@ impl DetailView {
             let source = source.table(cx.weak_entity());
             let mut delegate = TableDelegate::new(source, width, cx).with_column_menu(&PINNED);
             delegate.set_layout(saved, cx);
-            TableState::new(delegate, cx).follow(scroll)
+            TableState::new(delegate, cx).follow(&scrollbar, cx)
         });
 
         cx.observe(&detail, |this, detail, cx| {
@@ -690,7 +688,7 @@ impl DetailView {
         }
         let album = detail.album().cloned();
         let playlist = detail.playlist().cloned();
-        let tracks = detail.tracks().to_vec();
+        let page = self.detail.clone();
         let share = downloads.read(cx).share(kind, &id);
         let ring = |done: f32, color: Hsla| {
             ArrowRing::new("detail-download-ring", Some(done)).color(color)
@@ -711,14 +709,15 @@ impl DetailView {
             }
             .on_click(move |_, _, cx| {
                 downloads.update(cx, |downloads, cx| match (progress, &album, &playlist) {
-                    (None | Some(Progress::Failed), Some(album), _) => {
-                        downloads.download_album(
-                            AlbumDetail {
-                                album: album.clone(),
-                                tracks: tracks.clone(),
-                            },
-                            cx,
-                        );
+                    (None | Some(Progress::Failed), Some(_), _) => {
+                        // Both come from the page as it is now, so a render never copies the
+                        // whole track list and the album always goes with its own tracks.
+                        let page = page.read(cx);
+                        let Some(album) = page.album().cloned() else {
+                            return;
+                        };
+                        let tracks = page.tracks().to_vec();
+                        downloads.download_album(AlbumDetail { album, tracks }, cx);
                     }
                     (None | Some(Progress::Failed), None, Some(playlist)) => {
                         downloads.download_playlist_by_id(playlist, cx);
