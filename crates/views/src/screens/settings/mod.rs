@@ -14,8 +14,8 @@ use input::{CHECKLIST_CONTEXT, SEARCH_CONTEXT};
 use music::SignInPrompt;
 use router::{Destination, SettingsPage, SettingsTab, navigate};
 use state::{
-    AppSettings, Drm, Equalizer, Io, Outputs, Playback, Scan, Scrobbling, Session, SessionState,
-    Sleep, Soloist, Sonora, Updates,
+    AppSettings, Contributors, Drm, Equalizer, Io, Outputs, Playback, Scan, Scrobbling, Session,
+    SessionState, Sleep, Soloist, Sonora, Updates,
 };
 use ui::{
     Activate, ActiveTheme as _, Card, Cascade, Deck, Dismiss, Dropdown, Input, Lazy, Popovers,
@@ -358,6 +358,7 @@ pub struct SettingsView {
     /// Catches every key pressed while a shortcut records, before it does anything else.
     recorder: Option<Subscription>,
     updates: Entity<Updates>,
+    contributors: Entity<Contributors>,
     /// Turns the icon of the button that checks for updates while the check runs.
     update_spin: RefCell<Spin>,
 }
@@ -377,6 +378,9 @@ impl SettingsView {
         let updates = Sonora::global(cx).updates.clone();
         accounts::install(cx);
         cx.observe(&updates, |this, _, cx| this.remeasure(cx))
+            .detach();
+        let contributors = cx.new(|_| Contributors::default());
+        cx.observe(&contributors, |this, _, cx| this.remeasure(cx))
             .detach();
         cx.observe(&drm, |this, _, cx| this.remeasure(cx)).detach();
         cx.observe(&soloist, |this, _, cx| this.remeasure(cx))
@@ -500,6 +504,7 @@ impl SettingsView {
         Self {
             session,
             updates,
+            contributors,
             update_spin: RefCell::default(),
             _storage: storage,
             playback,
@@ -2015,9 +2020,10 @@ pub(super) fn group_heading(label: SharedString, icon: Option<&'static str>, cx:
     ui::eyebrow_with(icon, label, cx).mb(cx.theme().metrics.pad)
 }
 
-/// A group's name as it stands in the column beside the group, read as a level two heading.
+/// A group's name as it stands in the column beside the group, read as a level two heading. A
+/// name wider than the column wraps onto more lines, since translations often run longer.
 pub(super) fn group_label(id: SharedString, label: SharedString, cx: &App) -> Stateful<Div> {
-    ui::eyebrow_with(None, label.clone(), cx)
+    ui::eyebrow(label.clone(), cx)
         .flex_1()
         .min_w_0()
         .id(id)

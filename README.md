@@ -31,15 +31,15 @@ Stream from your favorite services and play local files — all in one **native*
     <table>
       <tr>
         <td colspan="2">
-          <img width="1556" height="967" alt="image" src="https://github.com/user-attachments/assets/c797cb19-9631-45b0-91b6-695f28f4143d" />
+          <img width="1660" height="1030" alt="Fullscreen lyrics of The Emptiness Machine" src="./.github/screenshots/now-playing.png" />
         </td>
       </tr>
       <tr>
         <td width="50%">
-          <img width="1555" height="966" alt="image" src="https://github.com/user-attachments/assets/b556bcd0-2823-485f-83f3-41e1099fdc45" />
+          <img width="1660" height="1030" alt="The Eternal Blue album with the queue open" src="./.github/screenshots/album.png" />
         </td>
         <td width="50%">
-          <img width="1555" height="966" alt="image" src="https://github.com/user-attachments/assets/f27400ab-9264-4d82-9a70-e0a60e0c3a5f" />
+          <img width="1660" height="1030" alt="The Kinokoteikoku artist page with romanized lyrics" src="./.github/screenshots/artist.png" />
         </td>
       </tr>
     </table>
@@ -67,12 +67,6 @@ Install with [Brew](https://brew.sh/):
 
 ```sh
 brew install --cask nolight132/tap/sonora
-```
-
-After installing (thanks Apple):
-
-```sh
-xattr -dr com.apple.quarantine /Applications/Sonora.app
 ```
 
 Or install the [disk image](https://github.com/sonorahq/sonora/releases/latest), which updates itself.
@@ -203,24 +197,26 @@ Discord is the primary one, but we do have a Matrix bridge.
 
 | Language | Translated | Coverage |
 | --- | --- | --- |
-| English (`en-US`) | 1425/1425 | 100% |
-| Deutsch (`de`) | 1017/1425 | 71% |
-| Español (`es`) | 1017/1425 | 71% |
-| Français (`fr`) | 1017/1425 | 71% |
-| Italiano (`it`) | 1406/1425 | 99% |
-| Bahasa Indonesia (`id`) | 1318/1425 | 92% |
-| 日本語 (`ja`) | 1015/1425 | 71% |
-| 한국어 (`ko`) | 1406/1425 | 99% |
-| Русский (`ru`) | 1139/1425 | 80% |
-| Українська (`uk`) | 1018/1425 | 71% |
-| Polski (`pl`) | 1018/1425 | 71% |
-| Čeština (`cs`) | 1015/1425 | 71% |
-| Português (Brasil) (`pt-BR`) | 1328/1425 | 93% |
-| Português (Portugal) (`pt-PT`) | 1015/1425 | 71% |
-| 简体中文 (`zh-CN`) | 1015/1425 | 71% |
-| Türkçe (`tr`) | 1324/1425 | 93% |
-| Shqip (`sq`) | 1015/1425 | 71% |
-| Tiếng Việt (`vi`) | 1236/1425 | 87% |
+| English (`en-US`) | 1437/1437 | 100% |
+| Deutsch (`de`) | 1428/1437 | 99% |
+| Español (`es`) | 1437/1437 | 100% |
+| Català (`ca`) | 1437/1437 | 100% |
+| Français (`fr`) | 1428/1437 | 99% |
+| Italiano (`it`) | 1428/1437 | 99% |
+| Bahasa Indonesia (`id`) | 1428/1437 | 99% |
+| 日本語 (`ja`) | 1428/1437 | 99% |
+| 한국어 (`ko`) | 1434/1437 | 100% |
+| Русский (`ru`) | 1429/1437 | 99% |
+| Українська (`uk`) | 1428/1437 | 99% |
+| Polski (`pl`) | 1428/1437 | 99% |
+| Čeština (`cs`) | 1428/1437 | 99% |
+| Português (Brasil) (`pt-BR`) | 1428/1437 | 99% |
+| Português (Portugal) (`pt-PT`) | 1428/1437 | 99% |
+| 简体中文 (`zh-CN`) | 1428/1437 | 99% |
+| Türkçe (`tr`) | 1428/1437 | 99% |
+| Shqip (`sq`) | 1428/1437 | 99% |
+| Tiếng Việt (`vi`) | 1428/1437 | 99% |
+| فارسی (`fa`) | 1437/1437 | 100% |
 
 <!-- i18n:end -->
 
@@ -239,7 +235,6 @@ Discord is the primary one, but we do have a Matrix bridge.
 Sonora is built with the help of some incredible open-source projects, including:
 
 - [Zed](https://github.com/zed-industries/zed) — a wonderful editor (~~ab~~)used by all core team members. Conveniently provides `gpui` — their native Rust rendering stack.
-- [librespot](https://github.com/librespot-org/librespot) — Spotify playback and library integration.
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) — certain YouTube ideas implemented in [ytmusic-rs](https://github.com/sonorahq/ytmusic-rs) :)
 
 ## Code signing policy
