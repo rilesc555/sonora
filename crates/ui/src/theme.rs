@@ -9,6 +9,7 @@ use i18n::t;
 use serde::{Deserialize, Serialize};
 
 use crate::metrics::{Metrics, Rounding, RowSize, Text};
+use crate::motion::mix;
 use crate::palette::CoverPalette;
 
 pub const MIN_FONT: f32 = 10.;
@@ -19,7 +20,10 @@ pub const MIN_LYRICS_SCALE: f32 = 0.6;
 pub const MAX_LYRICS_SCALE: f32 = 2.;
 
 const FADE: Duration = Duration::from_millis(320);
-const FRAME: Duration = Duration::from_millis(8);
+/// How often a theme fade steps, at most 60 times a second. Every step redraws each window
+/// without its view caches, since views read the theme in render, so stepping faster than a
+/// common display only costs frames on a fast one.
+const FRAME: Duration = Duration::from_micros(16_667);
 
 const SURFACE_TINT: f32 = 0.5;
 const BORDER_TINT: f32 = 0.4;
@@ -1018,18 +1022,6 @@ fn veil(color: Hsla, opacity: f32, floor: f32) -> Hsla {
         a: color.a * (opacity + (1. - opacity) * floor),
         ..color
     }
-}
-
-fn mix(from: Hsla, to: Hsla, delta: f32) -> Hsla {
-    let (from, to) = (Rgba::from(from), Rgba::from(to));
-    let channel = |from: f32, to: f32| from + (to - from) * delta;
-
-    Hsla::from(Rgba {
-        r: channel(from.r, to.r),
-        g: channel(from.g, to.g),
-        b: channel(from.b, to.b),
-        a: channel(from.a, to.a),
-    })
 }
 
 fn ease_out(delta: f32) -> f32 {

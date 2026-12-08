@@ -10,16 +10,15 @@ use gpui::{Window, deferred, div, linear_color_stop, linear_gradient};
 use input::WORKSPACE_CONTEXT;
 use state::{AppSettings, Playback, Queue, SideTab, Sonora};
 use ui::{
-    Activate, ActiveTheme as _, Deselect, Entrance, PageDown, PageUp, Remove, SelectAllRows,
-    SelectFirst, SelectLast, SelectNext, SelectPrevious, Sprung, VeilEdge, VeilRamp, entering,
-    shown_listing, veil, veiled,
+    Activate, ActiveTheme as _, Deselect, Entrance, Listing, PageDown, PageUp, Remove,
+    SelectAllRows, SelectFirst, SelectLast, SelectNext, SelectPrevious, Sprung, VeilEdge, VeilRamp,
+    Veiled as _, shown_listing, veil,
 };
 
 use crate::chrome::{
     AppNotice, Chrome, Held, PlayerBar, SidebarLeft, SidebarRight, SwipeCue, TitleBarOptions,
     sheet_frame,
 };
-use crate::shared::menus::CardMenu;
 use crate::shells::Shell;
 
 /// How close in pixels a sliding sidebar has to come to its width to count as landed.
@@ -44,7 +43,6 @@ pub(crate) struct Workspace {
     player_bar: Entity<PlayerBar>,
     settings: Entity<AppSettings>,
     sidebar_right: Entity<SidebarRight>,
-    card_menu: Entity<CardMenu>,
     notice: Entity<AppNotice>,
     swipe_cue: Entity<SwipeCue>,
     content: AnyView,
@@ -115,7 +113,6 @@ impl Workspace {
             player_bar,
             settings,
             sidebar_right,
-            card_menu: CardMenu::entity(cx),
             notice: cx.new(AppNotice::new),
             swipe_cue: cx.new(SwipeCue::new),
             content,
@@ -449,73 +446,16 @@ impl Render for Workspace {
             .min_h_0()
             .key_context(super::shell_context(WORKSPACE_CONTEXT))
             .track_focus(&self.focus)
-            .on_action(|_: &SelectNext, window, cx| {
-                if let Some(table) = shown_listing(cx) {
-                    table.focus(window, cx);
-                    table.select_next(window, cx);
-                    cx.stop_propagation();
-                }
-            })
-            .on_action(|_: &SelectPrevious, window, cx| {
-                if let Some(table) = shown_listing(cx) {
-                    table.focus(window, cx);
-                    table.select_previous(window, cx);
-                    cx.stop_propagation();
-                }
-            })
-            .on_action(|_: &PageDown, window, cx| {
-                if let Some(table) = shown_listing(cx) {
-                    table.focus(window, cx);
-                    table.page_down(window, cx);
-                    cx.stop_propagation();
-                }
-            })
-            .on_action(|_: &PageUp, window, cx| {
-                if let Some(table) = shown_listing(cx) {
-                    table.focus(window, cx);
-                    table.page_up(window, cx);
-                    cx.stop_propagation();
-                }
-            })
-            .on_action(|_: &SelectFirst, window, cx| {
-                if let Some(table) = shown_listing(cx) {
-                    table.focus(window, cx);
-                    table.select_first(window, cx);
-                    cx.stop_propagation();
-                }
-            })
-            .on_action(|_: &SelectLast, window, cx| {
-                if let Some(table) = shown_listing(cx) {
-                    table.focus(window, cx);
-                    table.select_last(window, cx);
-                    cx.stop_propagation();
-                }
-            })
-            .on_action(|_: &SelectAllRows, window, cx| {
-                if let Some(table) = shown_listing(cx) {
-                    table.focus(window, cx);
-                    table.select_all(window, cx);
-                    cx.stop_propagation();
-                }
-            })
-            .on_action(|_: &Deselect, _, cx| {
-                if let Some(table) = shown_listing(cx) {
-                    table.deselect(cx);
-                    cx.stop_propagation();
-                }
-            })
-            .on_action(|_: &Activate, _, cx| {
-                if let Some(table) = shown_listing(cx) {
-                    table.activate(cx);
-                    cx.stop_propagation();
-                }
-            })
-            .on_action(|_: &Remove, _, cx| {
-                if let Some(table) = shown_listing(cx) {
-                    table.remove(cx);
-                    cx.stop_propagation();
-                }
-            })
+            .on_action(on_listing_focus::<SelectNext>(Listing::select_next))
+            .on_action(on_listing_focus::<SelectPrevious>(Listing::select_previous))
+            .on_action(on_listing_focus::<PageDown>(Listing::page_down))
+            .on_action(on_listing_focus::<PageUp>(Listing::page_up))
+            .on_action(on_listing_focus::<SelectFirst>(Listing::select_first))
+            .on_action(on_listing_focus::<SelectLast>(Listing::select_last))
+            .on_action(on_listing_focus::<SelectAllRows>(Listing::select_all))
+            .on_action(on_listing::<Deselect>(Listing::deselect))
+            .on_action(on_listing::<Activate>(Listing::activate))
+            .on_action(on_listing::<Remove>(Listing::remove))
             .child(
                 div()
                     .relative()
@@ -585,8 +525,8 @@ impl Render for Workspace {
                                             .flex()
                                             .flex_col()
                                             .map(|this| match dissolving {
-                                                true => entering(this, hidden),
-                                                false => veiled(this, hidden),
+                                                true => this.entering(hidden),
+                                                false => this.veiled(hidden),
                                             })
                                             .child(content),
                                     )
@@ -637,7 +577,6 @@ impl Render for Workspace {
             // Deferred so the cards sit above the sidebars' resize grips. The root draws the
             // dialogs after the shell, so those still cover them.
             .child(deferred(self.notice.clone()))
-            .child(self.card_menu.clone())
     }
 }
 
@@ -735,4 +674,27 @@ fn island_fade(bar: Pixels, window: &Window, cx: &App) -> Div {
                 .h(bar)
                 .block_mouse_except_scroll(),
         )
+}
+
+fn on_listing_focus<A: gpui::Action>(
+    run: fn(&(dyn Listing + 'static), &mut Window, &mut App),
+) -> impl Fn(&A, &mut Window, &mut App) {
+    move |_, window, cx| {
+        if let Some(table) = shown_listing(cx) {
+            table.focus(window, cx);
+            run(table.as_ref(), window, cx);
+            cx.stop_propagation();
+        }
+    }
+}
+
+fn on_listing<A: gpui::Action>(
+    run: fn(&(dyn Listing + 'static), &mut App),
+) -> impl Fn(&A, &mut Window, &mut App) {
+    move |_, _, cx| {
+        if let Some(table) = shown_listing(cx) {
+            run(table.as_ref(), cx);
+            cx.stop_propagation();
+        }
+    }
 }
