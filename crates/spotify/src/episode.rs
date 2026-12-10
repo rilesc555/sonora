@@ -42,14 +42,19 @@ pub(crate) fn take(data: &mut HashMap<MetadataKey, MetadataPayload>, uri: &str) 
 fn track_from(uri: &str, episode: &EpisodeMessage) -> Track {
     let show = episode.show.as_ref();
     Track {
-        id: identity::from_uri(uri),
+        id: identity::from_uri(uri).map(music::TrackId::from),
         name: episode.name().to_owned(),
         playable: !episode.audio.is_empty(),
-        artists: show.map(|show| show.name().to_owned()).unwrap_or_default(),
-        cover: episode.cover_image.as_ref().and_then(largest).or_else(|| {
-            show.and_then(|show| show.cover_image.as_ref())
-                .and_then(largest)
-        }),
+        artists: show.map(|show| show.name()).unwrap_or_default().into(),
+        cover: episode
+            .cover_image
+            .as_ref()
+            .and_then(largest)
+            .or_else(|| {
+                show.and_then(|show| show.cover_image.as_ref())
+                    .and_then(largest)
+            })
+            .map(Into::into),
         duration: Duration::from_millis(episode.duration().max(0) as u64),
         explicit: episode.explicit(),
         ..Default::default()
