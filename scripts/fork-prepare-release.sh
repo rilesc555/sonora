@@ -73,7 +73,7 @@ git diff --binary --full-index --no-renames "$base" "$upstream" -- \
   "${upstream_owned[@]}" >> "$patch"
 if [[ -s "$patch" ]] && ! git apply --3way --index --quiet "$patch"; then
   git diff --name-only --diff-filter=U
-  echo "::error::Official release $tag conflicts with fork source. Prepare a manual maintenance update."
+  echo "::error::Official release $tag conflicts with fork source. Resolve it in one commit on main, push it to $branch and open the PR from there."
   exit 1
 fi
 

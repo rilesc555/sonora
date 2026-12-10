@@ -17,14 +17,16 @@ checkout=$(git rev-parse HEAD)
 
 for attempt in {1..36}; do
   proposal=$(gh api "repos/$GH_REPO/pulls/$pr")
+  # The bot opens clean imports. The repository owner opens a release whose conflicts were
+  # resolved by hand, on the same branch, and it passes every check below just the same.
   if ! jq -e --arg repo "$GH_REPO" --arg branch "$branch" '
     .base.ref == "main" and
     .head.ref == $branch and
     .head.repo.full_name == $repo and
-    .user.login == "github-actions[bot]" and
+    (.user.login == "github-actions[bot]" or .user.login == .base.repo.owner.login) and
     .state == "open"
   ' <<< "$proposal" > /dev/null; then
-    echo "::error::PR #$pr is not a bot-created stable release update."
+    echo "::error::PR #$pr is not a stable release update from the bot or the repository owner."
     exit 1
   fi
 

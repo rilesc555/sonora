@@ -38,16 +38,23 @@ jobs:
             exit 0
           fi
           branch="sync/release-$tag-${upstream:0:12}"
-          existing=$(gh pr list --base main --head "$branch" --state open --json number \
-            --jq '.[0].number // empty')
+          existing=$(gh pr list --base main --head "$branch" --state open --json number,author \
+            --jq '.[0] // empty')
           if [[ -n "$existing" ]]; then
-            number=$existing
+            number=$(jq -r .number <<< "$existing")
             title="check and merge release PR #$number"
             active=$(gh run list --workflow fork-package.yml --event workflow_dispatch --limit 100 \
               --json databaseId,displayTitle,status \
               --jq ".[] | select(.displayTitle == \"$title\" and .status != \"completed\") | .databaseId")
             if [[ -n "$active" ]]; then
               echo "Checks for PR #$number are already queued or running."
+              exit 0
+            fi
+            # A PR the owner opened carries a hand-resolved import. Rebuilding it would only hit
+            # the same conflicts, so retry its checks instead.
+            if ! jq -e '.author.is_bot' <<< "$existing" > /dev/null; then
+              echo "Retrying checks for the hand-resolved release $tag in PR #$number."
+              gh workflow run fork-package.yml --ref main -f "pull_request=$number"
               exit 0
             fi
           fi
