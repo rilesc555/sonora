@@ -348,6 +348,7 @@ fn read_social(session: SocialSession, own: &str) -> Read {
                 },
                 username: member.username,
                 id,
+                provider: None,
             })
         })
         .collect();
