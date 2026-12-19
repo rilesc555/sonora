@@ -1082,7 +1082,7 @@ impl FullscreenView {
             corner: div()
                 .flex_none()
                 .when_some(drowse(idle), |this, blur| this.blur(blur))
-                .child(self.leave(idle, false, true, cx))
+                .child(self.leave(idle, false, true, window, cx))
                 .into_any_element(),
         };
         let base = div()
@@ -1446,13 +1446,15 @@ impl FullscreenView {
         )
     }
 
-    /// The fullscreen leave button follows the idle spring and hands off to the player bar.
-    /// `frosted` blurs its hover fill, and `holds` keeps its room while it sleeps.
+    /// The fullscreen leave button, among the items of the bar's end slot that stand beside
+    /// it, follows the idle spring and hands off to the player bar. `frosted` blurs its hover
+    /// fill, and `holds` keeps its room while it sleeps.
     fn leave(
         &self,
         idle: f32,
         frosted: bool,
         holds: bool,
+        window: &Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let leave = Button::new("leave-fullscreen")
@@ -1462,6 +1464,7 @@ impl FullscreenView {
             .icon("icons/minimize.svg")
             .tooltip_above("player-fullscreen-leave")
             .on_click(|_, window, cx| window.dispatch_action(Box::new(ToggleFullscreen), cx));
+        let leave = PlayerBar::corner_like(leave.into_any_element(), window, cx);
         let leave = ShellSwap::global(cx).handoff(leave, Phase::Opening);
         div()
             .id("leave-fullscreen-hover")
@@ -1516,7 +1519,7 @@ impl FullscreenView {
                         .child(self.pill(cx)),
                 )
             })
-            .child(self.leave(idle, ambient::shown(cx), false, cx))
+            .child(self.leave(idle, ambient::shown(cx), false, window, cx))
     }
 
     /// The pill below `Room::Wide`, floating centred over whatever lies above the bar along the
